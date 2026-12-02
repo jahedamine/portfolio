@@ -4,7 +4,7 @@
 export const site = {
   // URL finale du site (sans slash à la fin).
   // Par défaut Cloudflare te donne <nom-du-projet>.pages.dev ; remplace par ton domaine si tu en achètes un.
-  url: 'https://jahed-amine.pages.dev', // TODO
+  url: 'https://portfolio.amine-jahed.workers.dev', // TODO
 
   name: 'Jahed Amine',
 
