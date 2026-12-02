@@ -1,0 +1,40 @@
+---
+// Page racine "/" : redirige vers /fr/ ou /en/ (langue mémorisée, sinon langue du navigateur, sinon FR)
+import { site } from '../../site.config.mjs';
+const canonical = new URL('/fr/', site.url).href;
+---
+
+<!doctype html>
+<html lang="fr">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Jahed Amine — AI Engineer GenAI & RAG</title>
+    <meta name="description" content="Portfolio de Jahed Amine, AI Engineer autodidacte GenAI & RAG." />
+    <meta name="theme-color" content="#070b12" />
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <link rel="canonical" href={canonical} />
+    <link rel="alternate" hreflang="fr" href={new URL('/fr/', site.url).href} />
+    <link rel="alternate" hreflang="en" href={new URL('/en/', site.url).href} />
+    <link rel="alternate" hreflang="x-default" href={new URL('/', site.url).href} />
+    <noscript><meta http-equiv="refresh" content="0; url=/fr/" /></noscript>
+    <script is:inline>
+      (function () {
+        var lang = 'fr';
+        try {
+          var saved = localStorage.getItem('lang');
+          if (saved === 'fr' || saved === 'en') lang = saved;
+          else if ((navigator.language || '').toLowerCase().indexOf('fr') !== 0) lang = 'en';
+        } catch (e) {}
+        location.replace('/' + lang + '/');
+      })();
+    </script>
+    <style>
+      body { background:#070b12; color:#94a3b8; font-family:system-ui,sans-serif; display:grid; place-items:center; min-height:100vh; margin:0; }
+      a { color:#22d3ee; }
+    </style>
+  </head>
+  <body>
+    <p><a href="/fr/">Français</a> · <a href="/en/">English</a></p>
+  </body>
+</html>

@@ -1,0 +1,57 @@
+---
+import Base from '../../layouts/Base.astro';
+import Icon from '../../components/Icon.astro';
+import { site } from '../../../site.config.mjs';
+import { getUI, langs, type Lang } from '../../i18n/ui';
+
+export function getStaticPaths() {
+  return langs.map((lang) => ({ params: { lang } }));
+}
+
+const lang = Astro.params.lang as Lang;
+const ui = getUI(lang);
+const c = ui.contact;
+const tel = site.phone.replace(/[^+\d]/g, '');
+
+const cards = [
+  { icon: 'mail', label: c.email, value: site.email, href: `mailto:${site.email}`, cta: c.emailCta, ext: false },
+  { icon: 'phone', label: c.phone, value: site.phone, href: `tel:${tel}`, cta: c.phoneCta, ext: false },
+  { icon: 'github', label: c.github, value: site.github.replace('https://', ''), href: site.github, cta: c.githubCta, ext: true },
+  { icon: 'linkedin', label: c.linkedin, value: site.linkedin.replace('https://www.', '').replace('https://', ''), href: site.linkedin, cta: c.linkedinCta, ext: true },
+] as const;
+---
+
+<Base lang={lang} title={ui.meta.contact.title} description={ui.meta.contact.description}>
+  <section class="section">
+    <div class="container">
+      <div class="section-head">
+        <span class="kicker">{c.kicker}</span>
+        <h1 class="section-title" style="font-size:clamp(2.2rem,5vw,3.2rem)">{c.title}</h1>
+        <p class="section-sub">{c.sub}</p>
+      </div>
+
+      <div class="contact-grid">
+        {
+          cards.map((x) => (
+            <a
+              class="contact-card reveal"
+              href={x.href}
+              target={x.ext ? '_blank' : undefined}
+              rel={x.ext ? 'noopener noreferrer me' : undefined}
+            >
+              <Icon name={x.icon} />
+              <span class="label">{x.label}</span>
+              <span class="value-line">{x.value}</span>
+              <span class="cta">{x.cta} →</span>
+            </a>
+          ))
+        }
+      </div>
+
+      <div class="panel reveal" style="margin-top:2.4rem">
+        <h2>{c.availabilityTitle}</h2>
+        <p style="margin-inline:0">{c.availabilityText}</p>
+      </div>
+    </div>
+  </section>
+</Base>

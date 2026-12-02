@@ -1,0 +1,55 @@
+---
+import { getUI, type Lang } from '../i18n/ui';
+import { getCertificates } from '../lib/certificates';
+
+interface Props {
+  lang: Lang;
+}
+const { lang } = Astro.props;
+const ui = getUI(lang);
+const certs = getCertificates(lang);
+---
+
+<ul class="certs">
+  {
+    certs.map((c) => (
+      <li class="cert reveal">
+        <button type="button" data-src={c.image} data-caption={`${c.issuer} — ${c.title} (${c.dateLabel})`}>
+          <span class="cert-thumb">
+            <img src={c.image} alt={`${c.issuer} — ${c.title}`} loading="lazy" width="1400" height="900" />
+          </span>
+          <span class="cert-info">
+            <span class="cert-issuer">{c.issuer}</span>
+            <span class="cert-title">{c.title}</span>
+            <span class="cert-date">{c.dateLabel}</span>
+          </span>
+        </button>
+      </li>
+    ))
+  }
+</ul>
+
+<dialog class="lightbox" id="cert-lightbox" aria-label={ui.about.certsTitle}>
+  <button type="button" class="close" id="cert-close">{ui.projects.close} ✕</button>
+  <img id="cert-img" alt="" />
+  <p id="cert-caption"></p>
+</dialog>
+
+<script>
+  const dlg = document.getElementById('cert-lightbox') as HTMLDialogElement | null;
+  const img = document.getElementById('cert-img') as HTMLImageElement | null;
+  const cap = document.getElementById('cert-caption');
+  document.querySelectorAll<HTMLButtonElement>('.cert button').forEach((b) => {
+    b.addEventListener('click', () => {
+      if (!dlg || !img || !cap) return;
+      img.src = b.dataset.src || '';
+      img.alt = b.dataset.caption || '';
+      cap.textContent = b.dataset.caption || '';
+      dlg.showModal();
+    });
+  });
+  document.getElementById('cert-close')?.addEventListener('click', () => dlg?.close());
+  dlg?.addEventListener('click', (e) => {
+    if (e.target === dlg) dlg.close();
+  });
+</script>

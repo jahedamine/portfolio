@@ -1,0 +1,52 @@
+---
+import { site } from '../../site.config.mjs';
+import { getUI, otherLang, type Lang } from '../i18n/ui';
+
+interface Props {
+  lang: Lang;
+  pathname: string;
+  switchHref: string;
+}
+const { lang, pathname, switchHref } = Astro.props;
+const ui = getUI(lang);
+const other = otherLang(lang);
+
+const links = [
+  { href: `/${lang}/`, label: ui.nav.home, match: (p: string) => p === `/${lang}/` },
+  { href: `/${lang}/about/`, label: ui.nav.about, match: (p: string) => p.startsWith(`/${lang}/about`) },
+  { href: `/${lang}/projects/`, label: ui.nav.projects, match: (p: string) => p.startsWith(`/${lang}/projects`) },
+  { href: `/${lang}/contact/`, label: ui.nav.contact, match: (p: string) => p.startsWith(`/${lang}/contact`) },
+];
+---
+
+<header class="site-header">
+  <div class="container header-inner">
+    <a class="logo" href={`/${lang}/`} aria-label={site.name}>
+      <span class="logo-mark">JA</span>
+      <span>jahed.amine</span>
+    </a>
+
+    <button class="burger" id="burger" aria-controls="nav" aria-expanded="false">{ui.common.menu}</button>
+
+    <nav class="nav" id="nav" aria-label="Navigation principale">
+      {
+        links.map((l) => (
+          <a class="nav-link" href={l.href} aria-current={l.match(pathname) ? 'page' : undefined}>
+            {l.label}
+          </a>
+        ))
+      }
+      <a
+        class="lang-switch"
+        href={switchHref}
+        hreflang={other}
+        lang={other}
+        data-lang={other}
+        aria-label={ui.common.switchLabel}
+        title={ui.common.switchLabel}
+      >
+        {ui.common.switchShort}
+      </a>
+    </nav>
+  </div>
+</header>

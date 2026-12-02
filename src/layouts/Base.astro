@@ -1,0 +1,109 @@
+---
+import '../styles/global.css';
+import Header from '../components/Header.astro';
+import Footer from '../components/Footer.astro';
+import { site } from '../../site.config.mjs';
+import { getUI, langs, otherLang, swapLangPath, type Lang } from '../i18n/ui';
+
+interface Props {
+  lang: Lang;
+  title: string;
+  description: string;
+  /** Pour les pages qui n'existent pas dans les deux langues (ex : un projet traduit dans une seule langue). */
+  paths?: Partial<Record<Lang, string>>;
+  image?: string;
+  type?: 'website' | 'article';
+  jsonLd?: object;
+}
+
+const { lang, title, description, paths, image, type = 'website', jsonLd } = Astro.props;
+const ui = getUI(lang);
+const pathname = Astro.url.pathname;
+const other = otherLang(lang);
+
+const available: Lang[] = paths ? langs.filter((l) => paths[l]) : langs;
+const absolute = (p: string) => new URL(p, site.url).href;
+const pathFor = (l: Lang) => paths?.[l] ?? swapLangPath(pathname, l);
+const canonical = absolute(pathname);
+const switchHref = paths ? (paths[other] ?? `/${other}/projects/`) : swapLangPath(pathname, other);
+const ogImage = absolute(image ?? site.ogImage);
+---
+
+<!doctype html>
+<html lang={ui.htmlLang}>
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>{title}</title>
+    <meta name="description" content={description} />
+    <meta name="author" content={site.name} />
+    <meta name="theme-color" content="#070b12" />
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <link rel="canonical" href={canonical} />
+
+    {available.map((l) => <link rel="alternate" hreflang={l} href={absolute(pathFor(l))} />)}
+    <link rel="alternate" hreflang="x-default" href={absolute('/')} />
+
+    <meta property="og:type" content={type} />
+    <meta property="og:site_name" content={site.name} />
+    <meta property="og:title" content={title} />
+    <meta property="og:description" content={description} />
+    <meta property="og:url" content={canonical} />
+    <meta property="og:image" content={ogImage} />
+    <meta property="og:locale" content={ui.ogLocale} />
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:title" content={title} />
+    <meta name="twitter:description" content={description} />
+    <meta name="twitter:image" content={ogImage} />
+
+    {jsonLd && <script type="application/ld+json" set:html={JSON.stringify(jsonLd)} />}
+    <script is:inline>
+      document.documentElement.classList.add('js');
+    </script>
+  </head>
+  <body>
+    <a class="skip" href="#main">{ui.common.skip}</a>
+    <Header lang={lang} pathname={pathname} switchHref={switchHref} />
+    <main id="main">
+      <slot />
+    </main>
+    <Footer lang={lang} />
+
+    <script>
+      // Menu mobile
+      const burger = document.getElementById('burger');
+      const nav = document.getElementById('nav');
+      burger?.addEventListener('click', () => {
+        const open = nav?.classList.toggle('open');
+        burger.setAttribute('aria-expanded', String(Boolean(open)));
+      });
+
+      // Mémorise la langue choisie (utilisé par la page d'accueil racine "/")
+      const sw = document.querySelector<HTMLAnchorElement>('.lang-switch');
+      sw?.addEventListener('click', () => {
+        try {
+          localStorage.setItem('lang', sw.dataset.lang || 'fr');
+        } catch {}
+      });
+
+      // Apparition douce des blocs au scroll
+      const items = document.querySelectorAll('.reveal');
+      if ('IntersectionObserver' in window) {
+        const io = new IntersectionObserver(
+          (entries) => {
+            entries.forEach((e) => {
+              if (e.isIntersecting) {
+                e.target.classList.add('in');
+                io.unobserve(e.target);
+              }
+            });
+          },
+          { threshold: 0.1 }
+        );
+        items.forEach((el) => io.observe(el));
+      } else {
+        items.forEach((el) => el.classList.add('in'));
+      }
+    </script>
+  </body>
+</html>

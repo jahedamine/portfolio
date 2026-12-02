@@ -1,0 +1,52 @@
+---
+import { getUI, type Lang } from '../i18n/ui';
+import type { Shot } from '../lib/projects';
+
+interface Props {
+  shots: Shot[];
+  lang: Lang;
+  title: string;
+}
+const { shots, lang } = Astro.props;
+const ui = getUI(lang);
+---
+
+<div class="gallery">
+  {
+    shots.map((s) => (
+      <figure class="shot reveal">
+        <div class="btn-wrap">
+          <button type="button" data-src={s.src} data-caption={s.caption} aria-label={`${ui.projects.gallery} : ${s.caption}`}>
+            <img src={s.src} alt={s.caption} loading="lazy" width="1280" height="720" />
+          </button>
+        </div>
+        <figcaption>{s.caption}</figcaption>
+      </figure>
+    ))
+  }
+</div>
+
+<dialog class="lightbox" id="lightbox" aria-label={ui.projects.gallery}>
+  <button type="button" class="close" id="lightbox-close">{ui.projects.close} ✕</button>
+  <img id="lightbox-img" alt="" />
+  <p id="lightbox-caption"></p>
+</dialog>
+
+<script>
+  const dlg = document.getElementById('lightbox') as HTMLDialogElement | null;
+  const img = document.getElementById('lightbox-img') as HTMLImageElement | null;
+  const cap = document.getElementById('lightbox-caption');
+  document.querySelectorAll<HTMLButtonElement>('.shot button').forEach((b) => {
+    b.addEventListener('click', () => {
+      if (!dlg || !img || !cap) return;
+      img.src = b.dataset.src || '';
+      img.alt = b.dataset.caption || '';
+      cap.textContent = b.dataset.caption || '';
+      dlg.showModal();
+    });
+  });
+  document.getElementById('lightbox-close')?.addEventListener('click', () => dlg?.close());
+  dlg?.addEventListener('click', (e) => {
+    if (e.target === dlg) dlg.close();
+  });
+</script>

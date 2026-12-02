@@ -1,0 +1,37 @@
+---
+import Base from '../../../layouts/Base.astro';
+import ProjectCard from '../../../components/ProjectCard.astro';
+import { getUI, langs, type Lang } from '../../../i18n/ui';
+import { getProjects } from '../../../lib/projects';
+
+export function getStaticPaths() {
+  return langs.map((lang) => ({ params: { lang } }));
+}
+
+const lang = Astro.params.lang as Lang;
+const ui = getUI(lang);
+const projects = getProjects(lang);
+---
+
+<Base lang={lang} title={ui.meta.projects.title} description={ui.meta.projects.description}>
+  <section class="section">
+    <div class="container">
+      <div class="section-head">
+        <span class="kicker">{ui.projects.kicker}</span>
+        <h1 class="section-title" style="font-size:clamp(2.2rem,5vw,3.2rem)">{ui.projects.title}</h1>
+        <p class="section-sub">{ui.projects.sub}</p>
+      </div>
+      {
+        projects.length ? (
+          <div class="cards">
+            {projects.map((p) => (
+              <ProjectCard project={p} lang={lang} />
+            ))}
+          </div>
+        ) : (
+          <p>{ui.projects.empty}</p>
+        )
+      }
+    </div>
+  </section>
+</Base>

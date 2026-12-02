@@ -1,0 +1,144 @@
+---
+import Base from '../../../layouts/Base.astro';
+import Gallery from '../../../components/Gallery.astro';
+import { site } from '../../../../site.config.mjs';
+import { getUI, langs, type Lang } from '../../../i18n/ui';
+import { getProjects, getProject, hasProject } from '../../../lib/projects';
+
+export function getStaticPaths() {
+  return langs.flatMap((lang) =>
+    getProjects(lang).map((p) => ({ params: { lang, slug: p.slug } }))
+  );
+}
+
+const lang = Astro.params.lang as Lang;
+const slug = Astro.params.slug as string;
+const ui = getUI(lang);
+const project = getProject(lang, slug)!;
+const { Content } = project;
+
+const list = getProjects(lang);
+const idx = list.findIndex((p) => p.slug === slug);
+const prev = idx > 0 ? list[idx - 1] : undefined;
+const next = idx < list.length - 1 ? list[idx + 1] : undefined;
+
+// hreflang / sélecteur de langue : uniquement vers les langues où ce projet existe
+const paths: Partial<Record<Lang, string>> = {};
+for (const l of langs) if (hasProject(l, slug)) paths[l] = `/${l}/projects/${slug}/`;
+
+const jsonLd = {
+  '@context': 'https://schema.org',
+  '@type': 'CreativeWork',
+  name: project.title,
+  description: project.summary,
+  author: { '@type': 'Person', name: site.name },
+  image: project.cover ? new URL(project.cover, site.url).href : undefined,
+  keywords: project.stack.join(', '),
+  inLanguage: lang,
+};
+---
+
+<Base
+  lang={lang}
+  title={`${project.title} — ${site.name}`}
+  description={project.summary}
+  image={project.cover || undefined}
+  type="article"
+  paths={paths}
+  jsonLd={jsonLd}
+>
+  <section class="project-hero">
+    <div class="container">
+      <a class="back" href={`/${lang}/projects/`}>{ui.common.backToProjects}</a>
+      <h1 class="gradient-text">{project.title}</h1>
+      <p class="tagline">{project.tagline}</p>
+
+      {
+        project.links.length > 0 && (
+          <div class="project-links">
+            {project.links.map((l) => (
+              <a class="btn btn-ghost" href={l.url} target="_blank" rel="noopener noreferrer">
+                {l.label} ↗
+              </a>
+            ))}
+          </div>
+        )
+      }
+
+      {
+        project.cover && (
+          <figure class="cover">
+            <img src={project.cover} alt={`${project.title} — ${project.tagline}`} width="1600" height="900" fetchpriority="high" />
+          </figure>
+        )
+      }
+
+      {
+        project.results.length > 0 && (
+          <div class="kpis" aria-label={ui.projects.results}>
+            {project.results.map((r) => (
+              <div class="kpi reveal">
+                <div class="num gradient-text">{r.value}</div>
+                <div class="lbl">{r.label}</div>
+              </div>
+            ))}
+          </div>
+        )
+      }
+    </div>
+  </section>
+
+  <section>
+    <div class="container project-layout">
+      <article class="prose">
+        <Content />
+      </article>
+      <aside class="side">
+        <h2>{ui.projects.stack}</h2>
+        <ul class="chips">
+          {project.stack.map((s) => <li class="chip">{s}</li>)}
+        </ul>
+      </aside>
+    </div>
+  </section>
+
+  {
+    project.gallery.length > 0 && (
+      <section class="section">
+        <div class="container">
+          <div class="section-head">
+            <span class="kicker">// screenshots</span>
+            <h2 class="section-title">{ui.projects.gallery}</h2>
+            <p class="section-sub">{ui.projects.galleryHint}</p>
+          </div>
+          <Gallery shots={project.gallery} lang={lang} title={project.title} />
+        </div>
+      </section>
+    )
+  }
+
+  <section class="section" style="padding-top:1rem">
+    <div class="container pager">
+      {
+        prev ? (
+          <a href={`/${lang}/projects/${prev.slug}/`}>
+            <small>← {ui.common.prev}</small>
+            {prev.title}
+          </a>
+        ) : (
+          <span />
+        )
+      }
+      {
+        next ? (
+          <a class="next" href={`/${lang}/projects/${next.slug}/`}>
+            <small>{ui.common.next} →</small>
+            {next.title}
+          </a>
+        ) : (
+          <span />
+        )
+      }
+    </div>
+  </section>
+</Base>

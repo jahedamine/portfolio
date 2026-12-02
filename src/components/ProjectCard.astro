@@ -1,0 +1,30 @@
+---
+import { getUI, type Lang } from '../i18n/ui';
+import type { Project } from '../lib/projects';
+
+interface Props {
+  project: Project;
+  lang: Lang;
+}
+const { project, lang } = Astro.props;
+const ui = getUI(lang);
+---
+
+<a class="card reveal" href={`/${lang}/projects/${project.slug}/`}>
+  {
+    project.cover && (
+      <div class="card-cover">
+        <img src={project.cover} alt={`${project.title} — ${project.tagline}`} loading="lazy" width="1280" height="720" />
+      </div>
+    )
+  }
+  <div class="card-body">
+    <span class="card-tagline">{project.tagline}</span>
+    <h3>{project.title}</h3>
+    <p class="card-summary">{project.summary}</p>
+    <ul class="chips">
+      {project.stack.slice(0, 4).map((s) => <li class="chip alt">{s}</li>)}
+    </ul>
+    <span class="card-more">{ui.projects.view} →</span>
+  </div>
+</a>

@@ -1,0 +1,87 @@
+---
+import Base from '../../layouts/Base.astro';
+import Certificates from '../../components/Certificates.astro';
+import { site } from '../../../site.config.mjs';
+import { getUI, langs, type Lang } from '../../i18n/ui';
+
+export function getStaticPaths() {
+  return langs.map((lang) => ({ params: { lang } }));
+}
+
+const lang = Astro.params.lang as Lang;
+const ui = getUI(lang);
+const a = ui.about;
+---
+
+<Base lang={lang} title={ui.meta.about.title} description={ui.meta.about.description}>
+  <section class="section">
+    <div class="container about-top">
+      <div>
+        <span class="kicker">{a.kicker}</span>
+        <h1 class="section-title" style="font-size:clamp(2.2rem,5vw,3.2rem)">{a.title}</h1>
+        <p class="lead">{a.lead}</p>
+      </div>
+      <div class="photo-frame">
+        <img src={site.photo} alt={a.photoAlt} width="1024" height="1024" />
+        <span class="tag">~/about</span>
+      </div>
+    </div>
+  </section>
+
+  <section class="section" style="padding-top:1rem">
+    <div class="container">
+      <ol class="timeline">
+        {
+          a.chapters.map((c) => (
+            <li class="reveal">
+              <span class="year">{c.year}</span>
+              <h3>{c.title}</h3>
+              <p>{c.text}</p>
+            </li>
+          ))
+        }
+      </ol>
+    </div>
+  </section>
+
+  <section class="section">
+    <div class="container">
+      <div class="section-head">
+        <h2 class="section-title">{a.valuesTitle}</h2>
+      </div>
+      <div class="values">
+        {
+          a.values.map((v) => (
+            <div class="value reveal">
+              <h3>{v.title}</h3>
+              <p>{v.text}</p>
+            </div>
+          ))
+        }
+      </div>
+      <p style="margin-top:2rem;color:var(--muted)">
+        <strong style="color:var(--text)">{a.educationTitle} :</strong> {a.education}
+      </p>
+    </div>
+  </section>
+
+  <section class="section" id="certifications">
+    <div class="container">
+      <div class="section-head">
+        <span class="kicker">{a.certsKicker}</span>
+        <h2 class="section-title">{a.certsTitle}</h2>
+        <p class="section-sub">{a.certsSub}</p>
+      </div>
+      <Certificates lang={lang} />
+    </div>
+  </section>
+
+  <section class="section" style="padding-top:0">
+    <div class="container">
+      <div class="panel center reveal">
+        <h2>{a.ctaText}</h2>
+        <a class="btn btn-primary" href={`/${lang}/contact/`}>{a.ctaButton}</a>
+      </div>
+    </div>
+  </section>
+</Base>

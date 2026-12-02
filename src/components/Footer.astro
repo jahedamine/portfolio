@@ -1,0 +1,26 @@
+---
+import { site } from '../../site.config.mjs';
+import { getUI, type Lang } from '../i18n/ui';
+
+interface Props {
+  lang: Lang;
+}
+const { lang } = Astro.props;
+const ui = getUI(lang);
+const year = new Date().getFullYear();
+---
+
+<footer class="site-footer">
+  <div class="container footer-inner">
+    <div>
+      © {year} {site.name}. {ui.footer.rights}<br />
+      <span>{ui.footer.built}</span>
+    </div>
+    <div class="footer-links">
+      <a href={`/${lang}/contact/`}>{ui.nav.contact}</a>
+      <a href={site.github} target="_blank" rel="noopener noreferrer me">GitHub</a>
+      <a href={site.linkedin} target="_blank" rel="noopener noreferrer me">LinkedIn</a>
+      <a href={`mailto:${site.email}`}>{site.email}</a>
+    </div>
+  </div>
+</footer>

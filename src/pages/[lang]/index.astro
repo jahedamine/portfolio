@@ -1,0 +1,163 @@
+---
+import Base from '../../layouts/Base.astro';
+import ProjectCard from '../../components/ProjectCard.astro';
+import Icon from '../../components/Icon.astro';
+import { site } from '../../../site.config.mjs';
+import { getUI, langs, type Lang } from '../../i18n/ui';
+import { getProjects } from '../../lib/projects';
+
+export function getStaticPaths() {
+  return langs.map((lang) => ({ params: { lang } }));
+}
+
+const lang = Astro.params.lang as Lang;
+const ui = getUI(lang);
+const featured = getProjects(lang).filter((p) => p.featured).slice(0, 3);
+
+const jsonLd = {
+  '@context': 'https://schema.org',
+  '@type': 'Person',
+  name: site.name,
+  jobTitle: ui.hero.role,
+  url: site.url,
+  image: new URL('/images/hero.webp', site.url).href,
+  email: `mailto:${site.email}`,
+  sameAs: [site.github, site.linkedin],
+  address: { '@type': 'PostalAddress', addressLocality: 'Settat', addressCountry: 'MA' },
+  knowsAbout: ['Generative AI', 'RAG', 'Large Language Models', 'Machine Learning', 'FastAPI', 'Python'],
+};
+---
+
+<Base lang={lang} title={ui.meta.home.title} description={ui.meta.home.description} jsonLd={jsonLd}>
+  <section class="stage-hero">
+    <svg class="waves" viewBox="0 0 1440 700" preserveAspectRatio="none" aria-hidden="true">
+      <defs>
+        <linearGradient id="wv" x1="0" y1="0" x2="1" y2="0">
+          <stop offset="0" stop-color="#a78bfa" stop-opacity="0" />
+          <stop offset="0.35" stop-color="#a78bfa" stop-opacity="0.7" />
+          <stop offset="0.75" stop-color="#22d3ee" stop-opacity="0.6" />
+          <stop offset="1" stop-color="#22d3ee" stop-opacity="0" />
+        </linearGradient>
+      </defs>
+      <g fill="none" stroke="url(#wv)" stroke-width="1.4" vector-effect="non-scaling-stroke">
+        <path d="M0 470 C240 360 430 600 720 470 S1180 290 1440 420" vector-effect="non-scaling-stroke" />
+        <path d="M0 505 C260 400 470 630 760 505 S1200 335 1440 462" vector-effect="non-scaling-stroke" />
+        <path d="M0 540 C280 440 500 650 790 540 S1220 380 1440 505" vector-effect="non-scaling-stroke" />
+        <path d="M0 435 C220 330 460 540 700 420 S1160 250 1440 360" vector-effect="non-scaling-stroke" />
+        <path d="M0 400 C200 300 440 500 690 385 S1140 215 1440 320" vector-effect="non-scaling-stroke" />
+      </g>
+    </svg>
+
+    <div class="container">
+      <div class="stage">
+        <svg class="lines" viewBox="0 0 1120 640" preserveAspectRatio="none" aria-hidden="true">
+          <defs>
+            <linearGradient id="ln" x1="0" y1="0" x2="1" y2="0">
+              <stop offset="0" stop-color="#22d3ee" />
+              <stop offset="1" stop-color="#a78bfa" />
+            </linearGradient>
+          </defs>
+          <path d="M275 100 H690 L745 215 H830 L890 275 H1120" fill="none" stroke="url(#ln)" stroke-width="2" vector-effect="non-scaling-stroke" />
+          <circle cx="275" cy="100" r="4" fill="#22d3ee" />
+        </svg>
+
+        <div class="stage-left">
+          <span class="badge"><span class="dot"></span>{ui.hero.badge}</span>
+          <p class="hello">{ui.hero.hello}</p>
+          <p class="intro">{ui.hero.intro}</p>
+        </div>
+
+        <div class="stage-photo">
+          <img src="/images/hero.webp" alt={ui.hero.photoAlt} width="760" height="1259" fetchpriority="high" />
+        </div>
+
+        <ul class="chain">
+          <li style="--x:61.6%;--y:15.6%">
+            <a href={site.github} target="_blank" rel="noopener noreferrer me" aria-label={ui.contact.github} title={ui.contact.github}><Icon name="github" class="chain-ico" /></a>
+          </li>
+          <li style="--x:66.5%;--y:33.6%">
+            <a href={site.linkedin} target="_blank" rel="noopener noreferrer me" aria-label={ui.contact.linkedin} title={ui.contact.linkedin}><Icon name="linkedin" class="chain-ico" /></a>
+          </li>
+          <li style="--x:74.1%;--y:33.6%">
+            <a href={`mailto:${site.email}`} aria-label={ui.contact.email} title={ui.contact.email}><Icon name="mail" class="chain-ico" /></a>
+          </li>
+        </ul>
+
+        <div class="stage-right">
+          <h1>
+            <span class="iam">{ui.hero.iAm}</span>
+            <span class="name">Jahed<br /><span class="gradient-text">Amine</span></span>
+          </h1>
+          <p class="stage-role">{ui.hero.role}</p>
+          <div class="hero-cta">
+            <a class="btn btn-primary" href={`/${lang}/projects/`}>{ui.hero.ctaProjects}</a>
+            <a class="btn btn-ghost" href={`/${lang}/contact/`}>{ui.hero.ctaContact}</a>
+          </div>
+        </div>
+
+        <ul class="stage-roles">
+          {ui.hero.roles.map((r) => <li><span>{r}</span><span class="rline"></span></li>)}
+        </ul>
+      </div>
+    </div>
+  </section>
+
+  <section class="section">
+    <div class="container">
+      <div class="section-head">
+        <span class="kicker">{ui.home.kicker}</span>
+        <h2 class="section-title">{ui.home.featuredTitle}</h2>
+        <p class="section-sub">{ui.home.featuredSub}</p>
+      </div>
+      <div class="cards">
+        {featured.map((p) => <ProjectCard project={p} lang={lang} />)}
+      </div>
+      <p style="margin-top:1.8rem">
+        <a class="btn btn-ghost" href={`/${lang}/projects/`}>{ui.home.allProjects}</a>
+      </p>
+    </div>
+  </section>
+
+  <section class="section">
+    <div class="container">
+      <div class="section-head">
+        <span class="kicker">{ui.home.skillsKicker}</span>
+        <h2 class="section-title">{ui.home.skillsTitle}</h2>
+        <p class="section-sub">{ui.home.skillsSub}</p>
+      </div>
+      <div class="skills">
+        {
+          ui.home.skills.map((s) => (
+            <div class="skill-box reveal">
+              <h3>{s.title}</h3>
+              <ul>
+                {s.items.map((i) => <li>{i}</li>)}
+              </ul>
+            </div>
+          ))
+        }
+      </div>
+    </div>
+  </section>
+
+  <section class="section">
+    <div class="container">
+      <div class="panel reveal">
+        <span class="kicker">{ui.home.aboutKicker}</span>
+        <h2>{ui.home.aboutTitle}</h2>
+        <p style="margin-inline:0;max-width:70ch">{ui.home.aboutText}</p>
+        <a class="btn btn-ghost" href={`/${lang}/about/`}>{ui.home.aboutCta}</a>
+      </div>
+    </div>
+  </section>
+
+  <section class="section" style="padding-top:0">
+    <div class="container">
+      <div class="panel center reveal">
+        <h2>{ui.home.ctaTitle}</h2>
+        <p>{ui.home.ctaText}</p>
+        <a class="btn btn-primary" href={`/${lang}/contact/`}>{ui.home.ctaButton}</a>
+      </div>
+    </div>
+  </section>
+</Base>
